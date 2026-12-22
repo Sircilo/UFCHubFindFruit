@@ -2393,36 +2393,6 @@ ConfigTab:Toggle({
         end
     end,
 })
-local learning = false
-ConfigTab:Button({
-    Title = "Learn Gateway Spots",
-    Desc = "Visits every Gateway island once and saves the exact spot (press again to stop)",
-    Icon = "map",
-    Callback = function()
-        if learning then
-            Fruit.StopLearnPortal()
-            notify("Gateway", "Stopping after this island...", "square")
-            return
-        end
-        learning = true
-        task.spawn(function()
-            notify("Gateway", "Learning Gateway spots, don't touch the keyboard", "map")
-            local ok, err = Fruit.LearnPortal(function(known, total, done)
-                if done then return end
-                notify("Gateway", ("Learning: %d / %d spots known"):format(known, total), "map")
-            end)
-            learning = false
-            -- always copy what is saved (all seas) so it can be sent and built into the script
-            local copied = setclipboard and pcall(setclipboard, Fruit.PortalExport())
-            local tail = copied and " | spots copied to clipboard" or ""
-            if ok then
-                notify("Gateway", ("Done: %d spots saved for this sea%s"):format(Fruit.PortalLearned(), tail), "check")
-            else
-                notify("Gateway", tostring(err or "The Gateway window didn't open") .. tail, "triangle-alert")
-            end
-        end)
-    end,
-})
 ConfigTab:Toggle({
     Title = "Anti AFK",
     Desc = "Prevents the 20 minute idle kick",
